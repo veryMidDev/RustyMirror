@@ -16,20 +16,28 @@ no fourth spike starts before a daily-usable slice exists.
 
 ## Phase 0 — Foundations
 
-- [ ] Cargo workspace scaffold (`crates/protocol`, `host`, `android`,
+- [x] Cargo workspace scaffold (`crates/protocol`, `host`, `android`,
       `platform`) per `AGENTS.md` layout; workspace lints + dev profile
-- [ ] Rune pinned by git `rev` (same rev everywhere, all 5 patches),
+- [x] Rune pinned by git `rev` (same rev everywhere, all 5 patches),
       zero `Patch ... was not used` warnings on `cargo check`
-- [ ] Placeholder Rune windows build/run headless (`--snap`, `--tree`)
+      (rev `9cb186d3d0744695eef1c5d03d308a0878cbb1f7`; verify bumps with
+      `scripts/check_rune_pins.py --rune-manifest scripts/rune-Cargo.toml`)
+- [x] Placeholder Rune windows build/run headless (`--snap`, `--tree`)
       on host; `cargo test` green with one Runtime test
-- [ ] CI (or documented local gate): `fmt --check`, `clippy -D warnings`, `test`
+- [x] CI (or documented local gate): `fmt --check`, `clippy -D warnings`, `test`
+      (`.github/workflows/ci.yml`, windows-latest)
 - [x] `codegraph init` done; `.codegraph/` git-ignored in `.gitignore`
-- [ ] **Phase 0 Rune-Android spike (D3 pulled forward):** Rune APK
+- [x] **Phase 0 Rune-Android spike (D3 pulled forward):** Rune APK
       installs/launches on the Redmi Note 12 Turbo and presents a wgpu
       texture; packaging method + verdict in `docs/D3-android.md`.
       **Kill criterion:** failure here drops Rune-Android (fallback:
       native Android shell for present, Rune retained for host UI only)
       before any capture/codec spend.
+      *(2026-12-14: **GO** — installs/launches/presents on marble,
+      toggle tap flips state on-device; evidence in
+      `docs/d3-evidence/`. Packaging deviation: `rune android build`
+      (cross-platform CLI) instead of `scripts/android-run.sh`, which
+      refuses Windows hosts.)*
 - [ ] **Phase 0 device/codec census:** MediaCodec capability dump from
       the Redmi Note 12 Turbo (4:4:4/lossless profiles actually exposed,
       HW vs SW), host GPU + encoder path identified, docked orientation
@@ -38,6 +46,11 @@ no fourth spike starts before a daily-usable slice exists.
       kill thresholds** (max encode+decode ms, max MB per scroll frame
       at phone-native res) in `docs/` *before* benchmarking — thresholds
       invented after results do not count.
+      *(2026-12-14: host + device measured via adb, thresholds
+      pre-registered in `docs/phase0-census.md` — dump exposes no
+      4:4:4/lossless MediaCodec profile (HW or SW); docked orientation
+      assumed **landscape** by owner (2400×1080; recorded as assumption,
+      not measurement). USB throughput + scrcpy sentence still PENDING.)*
 
 ## Phase 1 — Host capture spike
 

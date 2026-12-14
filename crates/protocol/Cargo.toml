@@ -1,0 +1,8 @@
+[package]
+name = "rustymirror-protocol"
+version.workspace = true
+edition.workspace = true
+description = "Shared, platform-free RustyMirror wire types (versioned here first; see TODO Phase 3)"
+
+[lints]
+workspace = true

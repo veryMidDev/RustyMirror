@@ -1,0 +1,15 @@
+[package]
+name = "rustymirror-android"
+version.workspace = true
+edition.workspace = true
+description = "Android client: Rune UI, USB connect, decode + present"
+
+[lib]
+name = "rustymirror_android"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rune = { workspace = true }
+
+[lints]
+workspace = true

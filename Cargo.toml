@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/protocol",
+    "crates/host",
+    "crates/android",
+    "crates/platform",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+rustymirror-protocol = { path = "crates/protocol" }
+rustymirror-platform = { path = "crates/platform" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
+
+# Rune pin rule (AGENTS.md): every patch uses the same repo URL and rev as
+# the `rune` dependency above. Verify with scripts/check_rune_pins.py and
+# confirm `cargo check` prints no "Patch ... was not used" warnings.
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = "deny"
+dbg_macro = "deny"

@@ -63,8 +63,14 @@ flowchart LR
 
 ## Status
 
-Pre-implementation. Design tracked in [`TODO.md`](TODO.md); working rules
-for contributors/agents in [`AGENTS.md`](AGENTS.md).
+Phase 0 scaffold landed: Cargo workspace (`crates/protocol`, `host`,
+`android`, `platform`), Rune pinned by git rev, placeholder Rune
+windows with headless `--snap`/`--tree` checks and Runtime tests, CI
+gate (`fmt`/`clippy`/`test`). Device census measured over adb (see
+`docs/phase0-census.md`); the Phase 0 Rune-Android spike (D3) still
+awaits Android SDK/NDK — see `docs/D3-android.md`. Design tracked in
+[`TODO.md`](TODO.md);
+working rules for contributors/agents in [`AGENTS.md`](AGENTS.md).
 
 ## Non-goals (v1)
 

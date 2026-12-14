@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain (pinned by rust-toolchain.toml)
+        run: rustup show
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Headless placeholder checks
+        run: |
+          cargo run -p rustymirror-host -- --snap target/shot.png --scene on
+          cargo run -p rustymirror-host -- --tree target/tree.json
+          if (Test-Path target/shot.png) { "snap written" } else { throw "snap missing" }
+          if (Test-Path target/tree.json) { "tree written" } else { throw "tree missing" }

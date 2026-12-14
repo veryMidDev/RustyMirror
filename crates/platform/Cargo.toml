@@ -1,0 +1,15 @@
+[package]
+name = "rustymirror-platform"
+version.workspace = true
+edition.workspace = true
+description = "Thin platform shims only: IDD glue, MediaCodec/wgpu interop (see AGENTS.md thin-shim rule)"
+
+# This crate is the designated FFI boundary, so it opts into unsafe code
+# locally when the Phase 1/4 shims land. All other crates stay unsafe-free.
+# (Workspace lints cannot be partially overridden, so they are restated.)
+[lints.rust]
+unsafe_code = "allow"
+
+[lints.clippy]
+all = "deny"
+dbg_macro = "deny"

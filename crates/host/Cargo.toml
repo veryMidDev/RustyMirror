@@ -1,0 +1,11 @@
+[package]
+name = "rustymirror-host"
+version.workspace = true
+edition.workspace = true
+description = "Windows host: capture, encode, serve, Rune UI"
+
+[dependencies]
+rune = { workspace = true }
+
+[lints]
+workspace = true
