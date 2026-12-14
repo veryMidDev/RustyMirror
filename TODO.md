@@ -1,0 +1,186 @@
+# TODO — RustyMirror
+
+Phases are sequential; **D# = decision gate**: dependent work starts only
+after a spike result is written to `docs/D#-<topic>.md` with measurements.
+Checkboxes are the definition of done — update them as work lands.
+
+**Scope (grill verdict, 2026-12-14):** personal coding tool for one
+docked phone — Redmi Note 12 Turbo, cable-attached at the desk,
+display-only (host keyboard/mouse drive; no input forwarding in MVP).
+Core job is a *virtual* second display at phone-native resolution;
+mirror-only is a failed outcome. Test-signed IDD on the owner's own PC
+is acceptable indefinitely; commercial signing/distribution hardening
+(D5, LAN, installers) is deferred until a distribution decision.
+No calendar timebox: every spike ends in a written go/kill verdict, and
+no fourth spike starts before a daily-usable slice exists.
+
+## Phase 0 — Foundations
+
+- [ ] Cargo workspace scaffold (`crates/protocol`, `host`, `android`,
+      `platform`) per `AGENTS.md` layout; workspace lints + dev profile
+- [ ] Rune pinned by git `rev` (same rev everywhere, all 5 patches),
+      zero `Patch ... was not used` warnings on `cargo check`
+- [ ] Placeholder Rune windows build/run headless (`--snap`, `--tree`)
+      on host; `cargo test` green with one Runtime test
+- [ ] CI (or documented local gate): `fmt --check`, `clippy -D warnings`, `test`
+- [x] `codegraph init` done; `.codegraph/` git-ignored in `.gitignore`
+- [ ] **Phase 0 Rune-Android spike (D3 pulled forward):** Rune APK
+      installs/launches on the Redmi Note 12 Turbo and presents a wgpu
+      texture; packaging method + verdict in `docs/D3-android.md`.
+      **Kill criterion:** failure here drops Rune-Android (fallback:
+      native Android shell for present, Rune retained for host UI only)
+      before any capture/codec spend.
+- [ ] **Phase 0 device/codec census:** MediaCodec capability dump from
+      the Redmi Note 12 Turbo (4:4:4/lossless profiles actually exposed,
+      HW vs SW), host GPU + encoder path identified, docked orientation
+      confirmed (sets virtual-display mode), and the measurable scrcpy
+      legibility failure stated in one sentence. **Pre-register Phase 2
+      kill thresholds** (max encode+decode ms, max MB per scroll frame
+      at phone-native res) in `docs/` *before* benchmarking — thresholds
+      invented after results do not count.
+
+## Phase 1 — Host capture spike
+
+- [ ] Capture a known screen (terminal with coloured text + a scrolling
+      log) via DXGI Output Duplication, fall back Windows.Graphics.Capture
+- [ ] Dump frames to PNG; report capture FPS + dirty-rect accuracy
+      (changed pixels vs reported rects) in `docs/D1-capture.md`
+- [ ] **D1 — virtual monitor path (core, not optional):** virtual
+      display *is* the product; mirror-only = failure, not a fallback.
+      Personal-scope decision: test-signed IDD on the owner's PC only
+      (own UMDF driver or evaluated bundled open-source driver — record
+      source, license, and trust risk). Commercial EV signing/WHQL is
+      off the critical path unless/until distribution is decided.
+      **Kill criterion:** no test-signed IDD that loads reliably and
+      captures cleanly at phone-native res → RustyMirror stops here.
+- [ ] Virtual monitor appears in Windows display settings, capture
+      from it at phone-native resolution — no host rescale
+
+## Phase 2 — Encode-for-text spike ✔ gate D2
+
+Benchmark on identical captures at **phone-native resolution**
+(static editor, coloured terminal, fast scroll, full-screen change) —
+record legibility (pixel-diff vs source), MB/frame, encode ms,
+CPU/GPU %, on host hardware (GPU/encoder from the Phase 0 census).
+Judge against the **pre-registered kill thresholds** and the D4 bars
+(pixel-exact static, ≤50 ms glass-to-glass, ≥60 fps scroll, idle ≈ 0)
+simultaneously — no partial credit.
+Budget against **measured USB throughput** (e.g. loopback `adb forward`
+at USB 2.0 vs 3.x cable speeds), not theoretical wire speed — lossless
+is only viable under the real link budget:
+
+- [ ] H.264 High 4:4:4 Predictive (lossless) — encoder + Android
+      decoder support tested on a real device, not assumed
+- [ ] HEVC lossless, AV1 (HW/SW), FFV1 — same matrix
+- [ ] Region codec fallback: dirty rects encoded losslessly
+      (PNG/zstd-style) for static regions + video codec for motion
+- [ ] **D2 — pick default + fallback codec** from the matrix; 4:2:0 is
+      allowed only if measurements show text stays legible (expect: no)
+- [ ] Policy decided: when to send keyframe vs dirty-rect update,
+      keyframe on damage/resolution change
+
+## Phase 3 — Protocol + USB transport v0
+
+- [ ] `crates/protocol`: versioned frame header (seq, timestamp,
+      resolution, codec config, dirty rects), control messages;
+      round-trip tests
+- [ ] **USB primary (personal MVP):** QUIC (`quinn`) on host loopback,
+      tunnelled to the docked phone via `adb forward tcp:<port>` —
+      acceptable indefinitely for a personal tool (owner's phone, USB
+      debugging always on). TLS stays. **Pairing decision required
+      here:** state explicitly whether PIN/QR pairing is required for
+      the personal adb-loopback MVP or whether ADB authorization + TLS
+      suffices — do not silently drop it (see `AGENTS.md` security).
+- [ ] LAN fallback (QUIC + mDNS): **deferred post-MVP** — cable is the
+      desk's natural state; revisit only if daily use proves otherwise.
+- [ ] Backpressure: server drops stale frames, client renders newest;
+      cable unplug/replug handled as a clean reconnect
+- [ ] **D5 — production USB path: deferred** until/unless a
+      distribution decision is made. Then spike (a) USB tethering
+      RNDIS/NCM vs (b) Android Open Accessory on a real device; record
+      choice in `docs/D5-usb-transport.md`. No D5 work in v1.
+- [ ] Acceptance: end-to-end over USB (harness decoder) shows test
+      terminal with static-screen bandwidth ≈ 0, no queued frames,
+      and measured USB throughput recorded for the Phase 2 budget
+
+## Phase 4 — Android client (Rune) spike ✔ gate D3
+
+- [ ] **D3 — present path (remainder; Phase 0 spike already proved
+      Rune-Android launches/presents):** MediaCodec HW decode → wgpu
+      texture (AHardwareBuffer/Surface interop) vs software decode →
+      upload. Spike both thinly on the Redmi Note 12 Turbo; measure
+      feasibility at phone-native res with the ≥60 fps scroll floor,
+      then decide.
+- [ ] Rune app packaged for Android (NDK) per the Phase 0 spike;
+      packaging method recorded in `docs/D3-android.md`
+- [ ] Connects to the host over the USB dev link (`adb forward` →
+      loopback endpoint from Phase 3); no Wi-Fi needed for the spike
+- [ ] View: 1:1 + integer-scale fit, pan, pinch-zoom, letterbox
+      (never filter-scaled by default)
+- [ ] Decoded-frame stats overlay behind a debug flag (fps, codec, dropped)
+
+## Phase 5 — End-to-end USB MVP ✔ gate D4
+
+- [ ] Host serves the **virtual** display → Android shows legible
+      terminal (§README quality rules) over USB. One client, cable only,
+      display-only (no input forwarding). LAN fallback deferred (see
+      Phase 3); it lands only with a distribution decision.
+- [ ] **Decide before Phase 2 ends:** static-first slice (dirty-region
+      lossless only, daily-usable for static terminal text; motion
+      codec sized by a daily-use trial) vs video-codec-in-v1.
+      Recommendation: static-first — proves IDD + capture + transport +
+      present + legibility with zero codec risk.
+- [ ] **D4 — acceptance numbers**, measured on real hardware and
+      recorded in `docs/D4-mvp-results.md`:
+  - [ ] Static coloured text: pixel-exact (or ≤ agreed epsilon) vs source
+  - [ ] Glass-to-glass latency over USB ≤ ~50 ms target (scrolling terminal)
+  - [ ] Scroll ≥ 60 fps at phone-native res (miss = codec premise revisits)
+  - [ ] Idle bandwidth ≈ 0; dropped-frame counter sane under load
+  - [ ] 10 min soak: no freeze, handles host resolution change + reconnect
+- [ ] Host Rune UI: display picker/resolution, pairing PIN/QR, live
+      viewer indicator, start/stop — minimal, accessible labels
+- [ ] Soak includes unplug/replug mid-session: client recovers or shows
+      a clean "cable disconnected" state, never a frozen frame
+
+## Phase 6 — Input forwarding (deferred; display-only MVP)
+
+Deferred by grill verdict: the phone is a display-only mini-monitor
+driven by host keyboard/mouse. Revisit only if daily use proves
+phone-side touch/keyboard is needed.
+
+- [ ] Android keyboard/touch/scroll → host (`SendInput`); IME text
+      entry behaviour spiked (physical keys vs soft keyboard)
+- [ ] Mapping policy: absolute pointer vs touchpad-relative; pinch
+      stays client-side zoom, never forwarded as host gestures
+- [ ] Optional: clipboard sync (text only), behind explicit opt-in
+
+## Phase 7 — Hardening & packaging (only if distributing)
+
+Everything here is gated on an explicit distribution decision;
+none of it is v1 personal scope.
+
+- [ ] Reconnect/resume, host sleep/wake, client backgrounding
+- [ ] **D5 production USB transport** implemented (tethering or AOA per
+      spike) — no developer mode / ADB required for end users
+- [ ] LAN fallback verified end-to-end on a real device
+- [ ] Security review: pairing, TLS config, binding exposure test
+- [ ] Commercial driver signing (EV cert/WHQL) + host installer;
+      Android signing — test-signing is personal-scope only
+- [ ] Perf regression checks added to CI gate (Phase 2 matrix rerun)
+
+## Open questions
+
+- Rune-on-Android maturity: riskiest unknown — now a Phase 0 spike
+  (D3 pulled forward). Fail = Rune-Android dropped, native shell for
+  present only. Decide by measurement, on the Redmi Note 12 Turbo.
+- Target Android floor: **resolved** — Redmi Note 12 Turbo only
+  (personal tool); no generic API-level compatibility promise. Its
+  exposed 4:4:4/lossless MediaCodec profiles come from the Phase 0 dump.
+- Host GPU/encoder + the measurable scrcpy failure sentence: TBD in
+  the Phase 0 census; Phase 2 thresholds pre-registered there.
+- USB floor: does the actual docked cable/phone link cap lossless at
+  phone-native res below the 60 fps scroll floor? (Phase 2 budget must
+  state the measured link.)
+- Static-first slice vs video-codec-in-v1: decide before Phase 2 ends
+  (see Phase 5).
+- Audio: permanently out of scope, or later phase? (Default: out.)
