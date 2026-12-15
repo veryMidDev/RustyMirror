@@ -57,10 +57,13 @@ no fourth spike starts before a daily-usable slice exists.
 
 ## Phase 1 — Host capture spike
 
-- [ ] Capture a known screen (terminal with coloured text + a scrolling
+- [x] Capture a known screen (terminal with coloured text + a scrolling
       log) via DXGI Output Duplication, fall back Windows.Graphics.Capture
-- [ ] Dump frames to PNG; report capture FPS + dirty-rect accuracy
+      *(2026-12-15: DXGI worked, WGC fallback not needed/untried;
+      `crates/host/src/bin/capture_spike.rs`)*
+- [x] Dump frames to PNG; report capture FPS + dirty-rect accuracy
       (changed pixels vs reported rects) in `docs/D1-capture.md`
+      *(58.9 fps at 1080p; 0 missed px; rects ~9 % precise)*
 - [ ] **D1 — virtual monitor path (core, not optional):** virtual
       display *is* the product; mirror-only = failure, not a fallback.
       Personal-scope decision: test-signed IDD on the owner's PC only
@@ -69,8 +72,13 @@ no fourth spike starts before a daily-usable slice exists.
       off the critical path unless/until distribution is decided.
       **Kill criterion:** no test-signed IDD that loads reliably and
       captures cleanly at phone-native res → RustyMirror stops here.
-- [ ] Virtual monitor appears in Windows display settings, capture
+      *(2026-12-15: provisional GO — signed VDD 26.12.3 (no test-signing
+      needed) captures cleanly at 2400×1080. Box stays open until the
+      reboot + sleep/resume reliability check passes.)*
+- [x] Virtual monitor appears in Windows display settings, capture
       from it at phone-native resolution — no host rescale
+      *(2026-12-15: VDD 26.12.3 → `\\.\DISPLAY16` 2400×1080, 57 fps native
+      capture; see `docs/D1-capture.md`)*
 
 ## Phase 2 — Encode-for-text spike ✔ gate D2
 

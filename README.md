@@ -61,14 +61,102 @@ flowchart LR
 - **LAN fallback:** same protocol over QUIC with mDNS discovery, for
   when no cable is available. Secondary by design.
 
+## Development environment
+
+Target dev machine: **Windows 10/11 x64** host PC + one Android phone
+(Redmi Note 12 Turbo, USB-attached). Linux/macOS hosts are non-goals.
+
+### Host (required)
+
+| Need | Detail |
+|---|---|
+| Rust | `rustup`; the toolchain is pinned by `rust-toolchain.toml` (1.99.1, MSVC target, with `clippy` + `rustfmt`) and installs itself on first `cargo` run |
+| MSVC linker | Visual Studio 2022 Build Tools with the **Desktop development with C++** workload (includes the Windows SDK): `winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"`. Accept the UAC prompt — declining it fails with exit 1602 |
+| Git | Any recent Git for Windows |
+
+**Build from PowerShell / a Developer prompt, not Git Bash.** Git Bash
+puts GNU `link` ahead of MSVC `link.exe` on `PATH`, and builds fail
+with `link: extra operand ...`.
+
+```powershell
+cargo check
+cargo test
+cargo clippy --workspace --all-targets -- -D warnings   # CI gate
+cargo fmt --check                                       # CI gate
+# headless UI checks (no display needed)
+cargo run -p rustymirror-host -- --snap target/shot.png --scene on
+cargo run -p rustymirror-host -- --tree target/tree.json
+```
+
+The first build compiles Rune and wgpu from git and takes several
+minutes; later builds are incremental. **Use `--release` for anything you
+measure** (e.g. the capture spike) — debug builds are far too slow for
+per-pixel work and distort FPS numbers.
+
+### Android client (only for `crates/android`)
+
+Versions used so far (`docs/D3-android.md`): `platforms;android-35`,
+`build-tools;35.0.0`, NDK `30.0.16248370`, JDK 21, `kotlinc` 2.5.0, plus
+`rustup target add aarch64-linux-android` and Rune's CLI at the pinned
+rev. Set `ANDROID_HOME`, `ANDROID_NDK_HOME` and `JAVA_HOME`, and put
+`adb` (platform-tools) on `PATH`.
+
+```powershell
+rune android build --manifest-path crates/android/Cargo.toml --abi arm64-v8a
+adb install -r target/android/rustymirror-android/<apk>
+adb forward tcp:47000 tcp:47000      # USB dev link: phone loopback → host
+```
+
+On the phone: enable Developer options → **USB debugging** and, on
+HyperOS/MIUI, **Install via USB** (otherwise `INSTALL_FAILED_USER_RESTRICTED`).
+
+### Virtual display (host capture work, D1)
+
+The product needs a *virtual* monitor at the phone's native
+**2400×1080 @ 60 Hz** (landscape). Phase 1 uses the open-source,
+MIT-licensed, release-signed
+[Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver)
+(UMDF IDD) — no test-signing or reboot needed. Setup, the exact
+`vdd_settings.xml` mode, signature check, uninstall steps and measured
+results are in [`docs/D1-capture.md`](docs/D1-capture.md). Installing it
+needs an elevated prompt and adds a display adapter to your PC; skip it
+if you only work on non-capture code.
+
+Capture check once a virtual display exists:
+
+```powershell
+cargo build --release -p rustymirror-host --bin capture_spike
+target\release\capture_spike.exe --output 2 --seconds 10 --out target/capture
+```
+
+Dumped PNGs show your real desktop; `target/` is git-ignored — never
+commit them.
+
+### Conventions
+
+- Rune dependency and all `[patch.crates-io]` entries share one git
+  `rev`; verify bumps with `python scripts/check_rune_pins.py
+  --rune-manifest scripts/rune-Cargo.toml` and expect zero
+  `Patch ... was not used` warnings.
+- `unsafe` is denied workspace-wide; spike code that needs Win32/COM
+  opts in per file (`#![allow(unsafe_code)]`).
+- Code questions: this repo is CodeGraph-indexed
+  (`codegraph init`; `.codegraph/` is git-ignored).
+- Contributor/agent rules: [`AGENTS.md`](AGENTS.md); phases and gates:
+  [`TODO.md`](TODO.md).
+
 ## Status
+
+Phase 0 is closed and Phase 1 (host capture) is in progress: DXGI
+capture and a signed virtual display at 2400×1080 are measured in
+`docs/D1-capture.md`; the D1 reliability check is still open.
 
 Phase 0 scaffold landed: Cargo workspace (`crates/protocol`, `host`,
 `android`, `platform`), Rune pinned by git rev, placeholder Rune
 windows with headless `--snap`/`--tree` checks and Runtime tests, CI
 gate (`fmt`/`clippy`/`test`). Device census measured over adb (see
-`docs/phase0-census.md`); the Phase 0 Rune-Android spike (D3) still
-awaits Android SDK/NDK — see `docs/D3-android.md`. Design tracked in
+`docs/phase0-census.md`); the Rune-Android spike (D3) is a GO — see
+`docs/D3-android.md`. Design tracked in
 [`TODO.md`](TODO.md);
 working rules for contributors/agents in [`AGENTS.md`](AGENTS.md).
 
