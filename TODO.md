@@ -38,7 +38,7 @@ no fourth spike starts before a daily-usable slice exists.
       `docs/d3-evidence/`. Packaging deviation: `rune android build`
       (cross-platform CLI) instead of `scripts/android-run.sh`, which
       refuses Windows hosts.)*
-- [ ] **Phase 0 device/codec census:** MediaCodec capability dump from
+- [x] **Phase 0 device/codec census:** MediaCodec capability dump from
       the Redmi Note 12 Turbo (4:4:4/lossless profiles actually exposed,
       HW vs SW), host GPU + encoder path identified, docked orientation
       confirmed (sets virtual-display mode), and the measurable scrcpy
@@ -50,7 +50,10 @@ no fourth spike starts before a daily-usable slice exists.
       pre-registered in `docs/phase0-census.md` — dump exposes no
       4:4:4/lossless MediaCodec profile (HW or SW); docked orientation
       assumed **landscape** by owner (2400×1080; recorded as assumption,
-      not measurement). USB throughput + scrcpy sentence still PENDING.)*
+      not measurement). USB throughput measured 2026-12-15: ~24 MB/s
+      host→phone (USB 2.0 class), budget ≈0.4 MB/frame at 60 fps.
+      scrcpy comparison measured 2026-12-15: 99.99 % of pixels differ,
+      coloured-glyph mean error 10.4 — see census doc.)*
 
 ## Phase 1 — Host capture spike
 

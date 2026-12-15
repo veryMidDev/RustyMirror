@@ -1,8 +1,7 @@
-# Phase 0 census (partial) + pre-registered Phase 2 kill thresholds
+# Phase 0 census + pre-registered Phase 2 kill thresholds
 
-Date: 2026-12-14. Status: **PARTIAL — device measured via adb; two
-items remain**: measured USB throughput and the scrcpy comparison
-capture. Docked orientation is settled by owner assumption (see
+Date: 2026-12-14. Status: **COMPLETE** — device, USB throughput and scrcpy comparison all
+measured. Docked orientation is settled by owner assumption (see
 below). Host-side facts below are measured on this machine; phone
 facts are measured on the real Redmi Note 12 Turbo over adb.
 Thresholds below were registered before any of this data existed, so
@@ -39,8 +38,16 @@ adb 1.0.41 (platform-tools 37.0.3, installed to
   assumption, recorded as such rather than a measurement. If daily
   use proves portrait, revisit before Phase 2 results are judged —
   changing it after benchmarking would invalidate comparisons.)
-- USB: `sys.usb.config=adb`. Throughput not yet measured (Phase 2/3
-  budget input).
+- USB: `sys.usb.config=adb` (`rndis,adb` state). **Measured link
+  throughput (2026-12-15, `adb push`/`pull` of random 128–256 MB,
+  cable currently in use):** host→phone 23.3–25.0 MB/s (4 runs),
+  phone→host 28.7–34.8 MB/s (3 runs). This is the ceiling of a USB 2.0
+  high-speed link (480 Mb/s); adb push/pull includes flash I/O and adb
+  framing, so a loopback `adb forward` socket test in Phase 3 may read
+  somewhat higher — but until then **budget = 24 MB/s host→phone**
+  (the direction frames travel). Raw 2400×1080 RGB is 7.8 MB/frame
+  (≈0.19 s at this rate): uncompressed streaming is impossible;
+  threshold 5 below works out to ≤ **0.4 MB per scroll frame**.
 
 ### MediaCodec decoder dump (`dumpsys media.player`, 2026-12-14)
 
@@ -65,14 +72,22 @@ evidence, the expected outcome is that **MediaCodec cannot carry
 region-codec fallback (dirty rects losslessly) + 4:2:0-with-evidence
 or software decode — decision stays with the Phase 2 matrix.
 
-## scrcpy legibility failure (one sentence, measurement PENDING)
+## scrcpy legibility failure (measured 2026-12-15)
 
-> At phone-native resolution, scrcpy's default 4:2:0 H.264 stream is
-> not pixel-exact on coloured terminal text — chroma subsampling
-> alters coloured glyph edges versus the lossless source frame.
+> scrcpy v5.0.1 at its defaults (H.264 4:2:0, 8 Mbit/s) on this phone
+> changed 99.99 % of pixels of a static screen versus a lossless
+> `adb screencap` (max channel error 224/255; mean 10.4 on coloured
+> glyph pixels, max 125) — nothing is pixel-exact, so threshold 1 fails.
 
-This sentence is finalised only after a scrcpy comparison capture on
-this device; until then it is a hypothesis, not a measurement.
+Method: Rune D3 client showing static coloured UI text, portrait
+1080×2316 (current `wm size` override). `scrcpy --no-playback --no-audio
+--no-control --record=rec.mkv --time-limit=6`, `adb exec-out screencap
+-p` taken mid-recording, last recorded frame decoded with ffmpeg
+(`-pix_fmt rgb24`) and diffed in numpy. Caveats: single sample; the
+screen was not a coding terminal; ffmpeg's YUV→RGB matrix/range choice
+contributes some uniform offset, so the 99.99 % figure overstates glyph
+damage — the coloured-pixel error (mean 10.4, max 125) is the more
+honest number. Phase 2 repeats this on the real terminal captures.
 
 ## Pre-registered Phase 2 kill thresholds (registered 2026-12-14)
 
@@ -87,7 +102,7 @@ landscape**, per the owner assumption above; panel physical res
 | 2 | Glass-to-glass latency over USB ≤ 50 ms (scrolling terminal) | D4 bar |
 | 3 | Scroll ≥ 60 fps sustained at phone-native res | D4 bar |
 | 4 | Encode + decode combined ≤ 16.7 ms per frame | 60 fps frame budget |
-| 5 | Bytes per scroll frame ≤ measured USB throughput (MB/s) ÷ 60 | link budget (throughput TBD) |
+| 5 | Bytes per scroll frame ≤ measured USB throughput (MB/s) ÷ 60 | link budget: 24 MB/s ÷ 60 ≈ 0.4 MB (measured 2026-12-15) |
 | 6 | Idle bandwidth ≈ 0: ≤ 10 KiB total over a 10 s static screen | quality rule |
 
 A codec missing any row fails the D2 gate. 4:2:0 may ship only if it
