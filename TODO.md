@@ -74,7 +74,10 @@ no fourth spike starts before a daily-usable slice exists.
       captures cleanly at phone-native res → RustyMirror stops here.
       *(2026-12-15: provisional GO — signed VDD 26.12.3 (no test-signing
       needed) captures cleanly at 2400×1080. Box stays open until the
-      reboot + sleep/resume reliability check passes.)*
+      reboot + sleep/resume reliability check passes.
+      2026-12-16: baseline run of `scripts/d1-verify.ps1` PASSes (2400×1080,
+      55 fps, 0 missed px) on the install-time kernel session; reboot,
+      sleep/resume and adapter-restart runs still to do.)*
 - [x] Virtual monitor appears in Windows display settings, capture
       from it at phone-native resolution — no host rescale
       *(2026-12-15: VDD 26.12.3 → `\\.\DISPLAY16` 2400×1080, 57 fps native

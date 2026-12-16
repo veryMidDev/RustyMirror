@@ -66,6 +66,9 @@ fn main() -> R<()> {
             }
             ai += 1;
         }
+        if std::env::args().any(|x| x == "--list") {
+            return Ok(());
+        }
         let (adapter, output) = found.ok_or("no such output")?;
         let output1: IDXGIOutput1 = output.cast()?;
 

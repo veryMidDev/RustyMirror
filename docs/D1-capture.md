@@ -1,8 +1,10 @@
 # D1 — Host capture (Phase 1)
 
 Status: **capture half done (2026-12-15); virtual-monitor half (D1 gate)
-not started.** No D1 verdict yet — the kill criterion (test-signed IDD
-loads reliably and captures cleanly at phone-native res) is untested.
+provisional GO — reliability check scripted (2026-12-16), reboot/sleep
+reload runs still pending.** The kill criterion (signed IDD loads reliably
+and captures cleanly at phone-native res) is proven for "captures
+cleanly", still open for "loads reliably".
 
 ## Capture spike: DXGI Output Duplication
 
@@ -124,6 +126,38 @@ Uninstall: `pnputil /remove-device ROOT\DISPLAY\0001`, then
 `pnputil /delete-driver oem53.inf /uninstall` (Safe Mode if the physical
 monitor goes black).
 
+## Reliability check — D1 "loads reliably" (open)
+
+Tool: `scripts/d1-verify.ps1` — one command that asserts the gate:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/d1-verify.ps1
+# also restart the adapter to emulate unplug/replug (needs an elevated shell):
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/d1-verify.ps1 -CycleDevice
+```
+
+Checks: VDD device present and `Status OK`; a display of exactly 2400×1080
+exists; DXGI exposes it; then a 10 s capture of the standard workload
+(scrolling coloured log, 16 ms tick, shown by the script on the virtual
+display) meets ≥50 fps, >0 changed px, and 0 changed px outside the
+reported rects. Exit code 0 = PASS; log + PNGs in `target/d1-verify/`.
+The spike gained `--list` (enumerate DXGI outputs and exit) so the script
+can map the display to an output index instead of hardcoding `#2`.
+
+| Run | When | Result |
+|---|---|---|
+| Baseline, no reboot since install | 2026-12-16, 18-day uptime | **PASS** — 2400×1080, 55.0 fps, 0 missed px |
+| After reboot | pending | — |
+| After sleep/resume | pending | — |
+| After adapter restart (`-CycleDevice`) | pending (needs elevation) | — |
+
+The 2026-12-15 install reported "reboot required: True", but the host has
+not rebooted since (last boot 2026-11-28) — so the baseline above is the
+same kernel session that loaded the driver. It shows the display has stayed
+healthy for a day of normal use, not that it survives a reload. No
+sleep/resume events appear in the System log window at all (this desktop
+may have sleep disabled), so that case has to be provoked explicitly.
+
 ## Verdict (provisional)
 
 **GO, provisionally.** A signed, MIT, user-mode IDD loads, exposes a
@@ -132,5 +166,6 @@ at ~57 fps on a scrolling-text workload. This meets "captures cleanly at
 phone-native res" for the kill criterion. **Not yet shown:** "loads
 reliably" — one install, one 10 s capture, no reboot, no sleep/resume,
 no unplug/replug of the adapter, no GPU-driver-update test. The D1 box in
-`TODO.md` stays open until a reboot + sleep/resume survival check passes.
+`TODO.md` stays open until a reboot + sleep/resume survival check passes
+(`scripts/d1-verify.ps1` is the check; baseline run passes).
 Single sample on one host; hardware cursor/HDR paths untested.

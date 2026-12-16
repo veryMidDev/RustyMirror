@@ -132,6 +132,13 @@ target\release\capture_spike.exe --output 2 --seconds 10 --out target/capture
 Dumped PNGs show your real desktop; `target/` is git-ignored — never
 commit them.
 
+D1's "loads reliably" half is one command — run it after a reboot, after
+sleep/resume, or after restarting the adapter (`-CycleDevice`, elevated):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/d1-verify.ps1
+```
+
 ### Conventions
 
 - Rune dependency and all `[patch.crates-io]` entries share one git
