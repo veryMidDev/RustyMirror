@@ -1,0 +1,11 @@
+--- scroll full frame 2400x1080 PNG (118 KB) ---
+/data/local/tmp/p2png/scroll_full.png: 26.29 ms/decode
+TOTAL per iteration: 26.29 ms (1 files)
+--- scroll frame-1 delta rects, balanced (19 rects, 100 KB) ---
+TOTAL per iteration: 8.77 ms (19 files)
+--- scroll frame-1 delta rects, fast (19 rects, 523 KB) ---
+TOTAL per iteration: 10.37 ms (19 files)
+--- terminal full frame 2400x1080 PNG (85 KB) ---
+TOTAL per iteration: 24.21 ms (1 files)
+--- terminal frame-1 delta rects, balanced (2 rects, 5 KB) ---
+TOTAL per iteration: 0.34 ms (2 files)

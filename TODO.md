@@ -101,15 +101,41 @@ Budget against **measured USB throughput** (e.g. loopback `adb forward`
 at USB 2.0 vs 3.x cable speeds), not theoretical wire speed — lossless
 is only viable under the real link budget:
 
-- [ ] H.264 High 4:4:4 Predictive (lossless) — encoder + Android
+- [x] H.264 High 4:4:4 Predictive (lossless) — encoder + Android
       decoder support tested on a real device, not assumed
-- [ ] HEVC lossless, AV1 (HW/SW), FFV1 — same matrix
-- [ ] Region codec fallback: dirty rects encoded losslessly
+      *(2026-12-18: host pixel-exact via NVENC `gbrp` 312 KB/f @3.7 ms
+      scroll and x264rgb 171 KB/f @9.1 ms; phone's QTI decoder rejects
+      profile 64 — `findDecoderForFormat=null`, decode error. Also
+      rejects H.264 lossless 4:2:0, which NVENC tags profile 64.)*
+- [x] HEVC lossless, AV1 (HW/SW), FFV1 — same matrix
+      *(2026-12-18: HEVC Rext NVENC/x265 exact on host (214/48 KB/f)
+      but phone rejects Rext; AV1 4:4:4 CPU exact on host
+      (`-crf 0 -b:v 0`) but 50 ms/f encode and phone dav1d emits
+      garbled YUV420; no AV1 NVENC on RTX 3070 Ti; FFV1 512 KB/f and
+      no Android decoder. 4:2:0 lossless fails legibility:
+      shapedMean 18.2, max 122. See `docs/D2-codec.md`.)*
+- [x] Region codec fallback: dirty rects encoded losslessly
       (PNG/zstd-style) for static regions + video codec for motion
-- [ ] **D2 — pick default + fallback codec** from the matrix; 4:2:0 is
+      *(2026-12-18: lossless dirty-rect PNG tested on all four
+      workloads and real device decode (PngBench); no device-decodable
+      lossless video codec exists for this phone, so motion uses the
+      same region codec (fast compression) — no video codec in v1.)*
+- [x] **D2 — pick default + fallback codec** from the matrix; 4:2:0 is
       allowed only if measurements show text stays legible (expect: no)
-- [ ] Policy decided: when to send keyframe vs dirty-rect update,
+      *(2026-12-18: **default = lossless dirty-rect PNG**, fast mode for
+      motion / balanced for keyframes+static (planned parallel rect
+      encode); fallback = same region codec full-frame PNG keyframe.
+      4:2:0 rejected on measured legibility. Region PNG fast scroll:
+      0.335 MB/f, host enc 5.0 ms + device dec 10.4 ms = 15.4 ms,
+      exact, idle ≈ 0 (caret blink 127 B ≈ 2.5 KB/10 s). D2 verdict in
+      `docs/D2-codec.md`, raw data `docs/phase2-evidence/`.)*
+- [x] Policy decided: when to send keyframe vs dirty-rect update,
       keyframe on damage/resolution change
+      *(2026-12-18: diff against last sent frame; unchanged ⇒ 0 bytes;
+      tile-merged rect PNGs otherwise; full-frame PNG keyframe on
+      session start, resolution/format change, DXGI access lost,
+      client resync, or >60 % tile damage (tune Phase 3). Details in
+      `docs/D2-codec.md` §Encoding policy.)*
 
 ## Phase 3 — Protocol + USB transport v0
 
@@ -157,11 +183,14 @@ is only viable under the real link budget:
       terminal (§README quality rules) over USB. One client, cable only,
       display-only (no input forwarding). LAN fallback deferred (see
       Phase 3); it lands only with a distribution decision.
-- [ ] **Decide before Phase 2 ends:** static-first slice (dirty-region
+- [x] **Decide before Phase 2 ends:** static-first slice (dirty-region
       lossless only, daily-usable for static terminal text; motion
       codec sized by a daily-use trial) vs video-codec-in-v1.
       Recommendation: static-first — proves IDD + capture + transport +
       present + legibility with zero codec risk.
+      *(2026-12-18, at D2: **static-first slice chosen** — dirty-region
+      lossless PNG only; no lossless video codec is decodable by the
+      target phone (see `docs/D2-codec.md`).)*
 - [ ] **D4 — acceptance numbers**, measured on real hardware and
       recorded in `docs/D4-mvp-results.md`:
   - [ ] Static coloured text: pixel-exact (or ≤ agreed epsilon) vs source
