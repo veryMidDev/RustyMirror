@@ -64,7 +64,7 @@ no fourth spike starts before a daily-usable slice exists.
 - [x] Dump frames to PNG; report capture FPS + dirty-rect accuracy
       (changed pixels vs reported rects) in `docs/D1-capture.md`
       *(58.9 fps at 1080p; 0 missed px; rects ~9 % precise)*
-- [ ] **D1 — virtual monitor path (core, not optional):** virtual
+- [x] **D1 — virtual monitor path (core, not optional):** virtual
       display *is* the product; mirror-only = failure, not a fallback.
       Personal-scope decision: test-signed IDD on the owner's PC only
       (own UMDF driver or evaluated bundled open-source driver — record
@@ -73,8 +73,16 @@ no fourth spike starts before a daily-usable slice exists.
       **Kill criterion:** no test-signed IDD that loads reliably and
       captures cleanly at phone-native res → RustyMirror stops here.
       *(2026-12-15: provisional GO — signed VDD 26.12.3 (no test-signing
-      needed) captures cleanly at 2400×1080. Box stays open until the
-      reboot + sleep/resume reliability check passes.)*
+      needed) captures cleanly at 2400×1080. 2026-12-17: the 12-15
+      install had silently vanished (no PnP record in
+      `setupapi.dev.log`); reinstalled per the upstream manual guide —
+      `ROOT\DISPLAY\0000`/`oem8.inf`, reproducible via
+      `scripts/install-vdd.ps1`. Reboot 23:49: Started, `\\.\DISPLAY5`
+      2400×1080, 86.1 fps / 0 missed px (one transient
+      `DXGI_ERROR_ACCESS_LOST` right after boot — capture loop must
+      recreate duplication). S3 sleep/resume 23:53–23:54: 106.7 fps /
+      0 missed px. **GO** — see `docs/D1-capture.md`; watch the silent
+      loss during daily use.)*
 - [x] Virtual monitor appears in Windows display settings, capture
       from it at phone-native resolution — no host rescale
       *(2026-12-15: VDD 26.12.3 → `\\.\DISPLAY16` 2400×1080, 57 fps native
