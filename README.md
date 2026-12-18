@@ -50,9 +50,12 @@ flowchart LR
 
 ## Connection: USB first
 
-- **MVP link:** USB cable with the stream tunnelled over ADB-forwarded
-  loopback (`adb forward`) — QUIC/TLS runs unchanged on a localhost
-  socket; no Wi-Fi jitter, no network configuration.
+- **MVP link:** USB cable with the stream tunnelled over ADB-reversed
+  loopback (`adb reverse tcp:47000 tcp:47000`: phone `127.0.0.1:47000`
+  → host `127.0.0.1:47000`) — QUIC/TLS runs unchanged on the host's
+  loopback socket; no Wi-Fi jitter, no network configuration. Pairing is
+  a TLS certificate-fingerprint pin plus a 128-bit `Hello` token printed
+  by the host (`docs/phase3-usb-transport.md`).
 - **Production link (gate D5, see `TODO.md`):** ADB needs developer
   mode, so it is not shippable to normal users. Candidates: USB
   tethering (RNDIS/NCM — an IP link, QUIC unchanged) or Android Open
@@ -104,11 +107,27 @@ rev. Set `ANDROID_HOME`, `ANDROID_NDK_HOME` and `JAVA_HOME`, and put
 ```powershell
 rune android build --manifest-path crates/android/Cargo.toml --abi arm64-v8a
 adb install -r target/android/rustymirror-android/<apk>
-adb forward tcp:47000 tcp:47000      # USB dev link: phone loopback → host
+adb reverse tcp:47000 tcp:47000      # USB dev link: phone loopback → host (Phase 3)
 ```
 
 On the phone: enable Developer options → **USB debugging** and, on
 HyperOS/MIUI, **Install via USB** (otherwise `INSTALL_FAILED_USER_RESTRICTED`).
+
+### Protocol + USB transport v0 (Phase 3)
+
+```powershell
+# Host: loopback-only listener, one client; prints cert fingerprint + pairing token
+cargo run --release -p rustymirror-host --bin serve -- --output 2
+# Phone localhost:47000 -> host 127.0.0.1:47000 over the USB cable
+adb -s <serial> reverse tcp:47000 tcp:47000
+# Device-side acceptance validator (build for aarch64-linux-android; prints hash)
+adb -s <serial> shell /data/local/tmp/rm-harness --fingerprint <64-hex> --token <32-hex>
+```
+
+Protocol v1, pairing and the ADB reverse topology are documented in
+[`docs/phase3-usb-transport.md`](docs/phase3-usb-transport.md);
+`scripts/phase3-usb-accept.ps1` runs the real-USB workloads,
+backpressure and reconnect scenarios. The Rune Android client is Phase 4.
 
 ### Virtual display (host capture work, D1)
 
@@ -154,18 +173,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/d1-verify.ps1
 
 ## Status
 
-Phase 0 is closed and Phase 1 (host capture) is in progress: DXGI
-capture and a signed virtual display at 2400×1080 are measured in
-`docs/D1-capture.md`; the D1 reliability check is still open.
+Phases 0–3 are closed; **Phase 4 (Rune Android client present path) is
+next**:
 
-Phase 0 scaffold landed: Cargo workspace (`crates/protocol`, `host`,
-`android`, `platform`), Rune pinned by git rev, placeholder Rune
-windows with headless `--snap`/`--tree` checks and Runtime tests, CI
-gate (`fmt`/`clippy`/`test`). Device census measured over adb (see
-`docs/phase0-census.md`); the Rune-Android spike (D3) is a GO — see
-`docs/D3-android.md`. Design tracked in
-[`TODO.md`](TODO.md);
-working rules for contributors/agents in [`AGENTS.md`](AGENTS.md).
+- Phase 1 capture + virtual display: `docs/D1-capture.md` (signed VDD
+  at 2400×1080, DXGI Output Duplication).
+- Phase 2 codec decision: `docs/D2-codec.md` — lossless dirty-rect PNG
+  (fast mode for motion, balanced for keyframes/static; no video codec).
+- Phase 3 protocol + USB transport v0: `docs/phase3-usb-transport.md`,
+  with real-USB acceptance logs in `docs/phase3-evidence/`. Wire
+  protocol v1 (`crates/protocol`), QUIC/TLS + ADB reverse tunnel
+  (`crates/transport`), host `serve` pipeline (`crates/host`), and the
+  device-side `rm-harness` validator (`crates/harness`) pass on the
+  Redmi Note 12 Turbo.
+  - Pairing: TLS cert-fingerprint pin + host-printed 128-bit `Hello`
+    token; ADB authorization is only the dev-link prerequisite. PIN/QR
+    host UI wrapper is Phase 5.
+  - LAN fallback and D5 production USB remain deferred until a
+    distribution decision.
+- Phase 4 spike D3: Rune-Android launches/presents a wgpu texture
+  (`docs/D3-android.md`, GO); the Android client still has to decode and
+  present the stream at 1:1/integer scale.
+- Design tracked in [`TODO.md`](TODO.md); working rules in
+  [`AGENTS.md`](AGENTS.md).
 
 ## Non-goals (v1)
 

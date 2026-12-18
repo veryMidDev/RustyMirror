@@ -1,0 +1,62 @@
+HARNESS start label=usb-reconnect host=127.0.0.1:47000 duration_ms=24000 stats_every_ms=1000 fingerprint=4943d0fdcea09c7f522f761f1bfa53c2987fd358f08865c8588f3d7b7905f259 token_present=true
+STATS label=usb-reconnect t_ms=1042 interval_ms=1003 frames=1 keyframes=1 updates=0 rects=0 app_bytes=1224551 app_kb_s=1192.3 app_mbps=9.767 tunnel_rx_delta=1263183 tunnel_tx_delta=4568 total_frames=1 total_app_bytes=1224551 total_tunnel_rx=1264872 total_tunnel_tx=7239 fb=2400x1080 seq=1 hash=e4abb49ade5f5724 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=2051 interval_ms=980 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=0 total_frames=1 total_app_bytes=1224551 total_tunnel_rx=1264872 total_tunnel_tx=7239 fb=2400x1080 seq=1 hash=e4abb49ade5f5724 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=3042 interval_ms=976 frames=29 keyframes=29 updates=0 rects=0 app_bytes=290292 app_kb_s=290.5 app_mbps=2.379 tunnel_rx_delta=299851 tunnel_tx_delta=3433 total_frames=30 total_app_bytes=1514843 total_tunnel_rx=1564723 total_tunnel_tx=10672 fb=2400x1080 seq=30 hash=dd039c1bf4a19625 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=4048 interval_ms=980 frames=38 keyframes=38 updates=0 rects=0 app_bytes=380387 app_kb_s=379.1 app_mbps=3.105 tunnel_rx_delta=392948 tunnel_tx_delta=5626 total_frames=68 total_app_bytes=1895230 total_tunnel_rx=1957671 total_tunnel_tx=16298 fb=2400x1080 seq=68 hash=debef3ed3e977625 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+SESSION_END label=usb-reconnect attempt=1 handshake_ok=true reason="read-error: stream read: connection lost" duration_ms=4352 frames=79 keyframes=79 updates=0 rects=0 app_bytes=2005341 tunnel_rx=2071409 tunnel_tx=17885 fb=2400x1080 hash=8e3d34f4d1f22f25 seq=79 decode_errors=0 seq_mismatch=0 base_mismatch=0 protocol_errors=0 keyframe_requests=0
+RECONNECT label=usb-reconnect attempt=2 t_ms=4607
+CONNECT_FAIL label=usb-reconnect attempt=2 t_ms=4609 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=3 t_ms=4811
+CONNECT_FAIL label=usb-reconnect attempt=3 t_ms=4813 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=4 t_ms=5013
+CONNECT_FAIL label=usb-reconnect attempt=4 t_ms=5016 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=5 t_ms=5217
+CONNECT_FAIL label=usb-reconnect attempt=5 t_ms=5219 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=6 t_ms=5420
+CONNECT_FAIL label=usb-reconnect attempt=6 t_ms=5422 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=7 t_ms=5624
+CONNECT_FAIL label=usb-reconnect attempt=7 t_ms=5626 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=8 t_ms=5827
+CONNECT_FAIL label=usb-reconnect attempt=8 t_ms=5829 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=9 t_ms=6031
+CONNECT_FAIL label=usb-reconnect attempt=9 t_ms=6033 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=10 t_ms=6235
+CONNECT_FAIL label=usb-reconnect attempt=10 t_ms=6237 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=11 t_ms=6439
+CONNECT_FAIL label=usb-reconnect attempt=11 t_ms=6441 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=12 t_ms=6643
+CONNECT_FAIL label=usb-reconnect attempt=12 t_ms=6646 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=13 t_ms=6848
+CONNECT_FAIL label=usb-reconnect attempt=13 t_ms=6850 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=14 t_ms=7052
+CONNECT_FAIL label=usb-reconnect attempt=14 t_ms=7055 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=15 t_ms=7258
+CONNECT_FAIL label=usb-reconnect attempt=15 t_ms=7262 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=16 t_ms=7466
+CONNECT_FAIL label=usb-reconnect attempt=16 t_ms=7469 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=17 t_ms=7673
+CONNECT_FAIL label=usb-reconnect attempt=17 t_ms=7677 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=18 t_ms=7880
+CONNECT_FAIL label=usb-reconnect attempt=18 t_ms=7884 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=19 t_ms=8088
+CONNECT_FAIL label=usb-reconnect attempt=19 t_ms=8092 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=20 t_ms=8295
+CONNECT_FAIL label=usb-reconnect attempt=20 t_ms=8298 error="Connection refused (os error 111)"
+RECONNECT label=usb-reconnect attempt=21 t_ms=8501
+STATS label=usb-reconnect t_ms=9573 interval_ms=1001 frames=1 keyframes=1 updates=0 rects=0 app_bytes=1224551 app_kb_s=1194.7 app_mbps=9.787 tunnel_rx_delta=1263189 tunnel_tx_delta=4266 total_frames=1 total_app_bytes=1224551 total_tunnel_rx=1264913 total_tunnel_tx=6979 fb=2400x1080 seq=1 hash=e4abb49ade5f5724 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=10588 interval_ms=997 frames=29 keyframes=29 updates=0 rects=0 app_bytes=290294 app_kb_s=284.3 app_mbps=2.329 tunnel_rx_delta=299864 tunnel_tx_delta=3693 total_frames=30 total_app_bytes=1514845 total_tunnel_rx=1564777 total_tunnel_tx=10672 fb=2400x1080 seq=30 hash=fe205415a464eb25 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=11588 interval_ms=972 frames=38 keyframes=38 updates=0 rects=0 app_bytes=380380 app_kb_s=382.2 app_mbps=3.131 tunnel_rx_delta=394216 tunnel_tx_delta=5339 total_frames=68 total_app_bytes=1895225 total_tunnel_rx=1958993 total_tunnel_tx=16011 fb=2400x1080 seq=68 hash=de852e1e76054e25 decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=12582 interval_ms=968 frames=14 keyframes=14 updates=0 rects=0 app_bytes=1457588 app_kb_s=1470.5 app_mbps=12.046 tunnel_rx_delta=1502615 tunnel_tx_delta=3334 total_frames=82 total_app_bytes=3352813 total_tunnel_rx=3461608 total_tunnel_tx=19345 fb=2400x1080 seq=82 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=13587 interval_ms=974 frames=2 keyframes=0 updates=2 rects=2 app_bytes=379 app_kb_s=0.4 app_mbps=0.003 tunnel_rx_delta=473 tunnel_tx_delta=74 total_frames=84 total_app_bytes=3353192 total_tunnel_rx=3462081 total_tunnel_tx=19419 fb=2400x1080 seq=84 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=14582 interval_ms=968 frames=2 keyframes=0 updates=2 rects=2 app_bytes=379 app_kb_s=0.4 app_mbps=0.003 tunnel_rx_delta=473 tunnel_tx_delta=74 total_frames=86 total_app_bytes=3353571 total_tunnel_rx=3462554 total_tunnel_tx=19493 fb=2400x1080 seq=86 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=15588 interval_ms=974 frames=2 keyframes=0 updates=2 rects=2 app_bytes=379 app_kb_s=0.4 app_mbps=0.003 tunnel_rx_delta=473 tunnel_tx_delta=74 total_frames=88 total_app_bytes=3353950 total_tunnel_rx=3463027 total_tunnel_tx=19567 fb=2400x1080 seq=88 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=16584 interval_ms=971 frames=2 keyframes=0 updates=2 rects=2 app_bytes=379 app_kb_s=0.4 app_mbps=0.003 tunnel_rx_delta=473 tunnel_tx_delta=74 total_frames=90 total_app_bytes=3354329 total_tunnel_rx=3463500 total_tunnel_tx=19641 fb=2400x1080 seq=90 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=17587 interval_ms=971 frames=2 keyframes=0 updates=2 rects=2 app_bytes=379 app_kb_s=0.4 app_mbps=0.003 tunnel_rx_delta=473 tunnel_tx_delta=37 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19678 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=18592 interval_ms=972 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=37 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19715 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=19589 interval_ms=967 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=0 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19715 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=20581 interval_ms=969 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=0 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19715 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=21588 interval_ms=978 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=0 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19715 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=22583 interval_ms=972 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=0 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19715 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+STATS label=usb-reconnect t_ms=23584 interval_ms=974 frames=0 keyframes=0 updates=0 rects=0 app_bytes=0 app_kb_s=0.0 app_mbps=0.000 tunnel_rx_delta=0 tunnel_tx_delta=0 total_frames=92 total_app_bytes=3354708 total_tunnel_rx=3463973 total_tunnel_tx=19715 fb=2400x1080 seq=92 hash=5f33c6359815b70a decode_errors=0 seq_mismatch=0 base_mismatch=0 keyframe_requests=0 awaiting_keyframe=false
+SESSION_END label=usb-reconnect attempt=21 handshake_ok=true reason="duration-elapsed" duration_ms=15473 frames=92 keyframes=82 updates=10 rects=10 app_bytes=3354708 tunnel_rx=3464013 tunnel_tx=19761 fb=2400x1080 hash=5f33c6359815b70a seq=92 decode_errors=0 seq_mismatch=0 base_mismatch=0 protocol_errors=0 keyframe_requests=0
+FINAL label=usb-reconnect result=ok attempts=21 sessions=2 connect_failures=19 handshake_failures=0 server_errors=0 frames=171 keyframes=161 updates=10 rects=10 app_bytes=5360049 seq_mismatch=0 base_mismatch=0 decode_errors=0 protocol_errors=0 keyframe_requests=0 fb=2400x1080 seq=92 hash=5f33c6359815b70a tunnel_rx=3464013 tunnel_tx=19761 elapsed_ms=24057

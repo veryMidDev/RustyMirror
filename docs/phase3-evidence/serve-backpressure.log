@@ -1,0 +1,7 @@
+SERVE listening=127.0.0.1:47000 output=2 png_mode=Auto
+SERVE fingerprint=ec5074fa47af04b2528adfc86392a68ddfec8eb3ac0cbf2124d4d38bb5da782a
+SERVE token=<redacted>
+SERVE pairing=adb-authorization+tls-cert-pin+hello-pairing-token (personal MVP, see TODO.md Phase 3)
+SERVE tunnel_step=on this PC run: adb reverse tcp:47000 tcp:47000
+SERVE accept session=1 peer=127.0.0.1:62240
+SERVE session=1 wall_ms=18004 reason=client-closed handshake_ok=true duration_ms=17992 frames_sent=155 keyframes=4 updates=151 rects_sent=2582 app_bytes_sent=58034102 identical_skipped=8 superseded=226 keyframe_requests=0 forced_keyframes=0 encode_frames=155 encode_ms_total=1093.537 encode_ms_max=268.109 png_balanced_frames=57 png_fast_frames=98 tunnel_bytes_tx=59869778 tunnel_bytes_rx=98558 last_seq=155 last_ref_fnv1a64=5f33c6359815b70a resolution=2400x1080

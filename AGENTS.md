@@ -21,7 +21,7 @@ verdict in `docs/`.
 | UI (both ends) | Rune — `anomalyco/rune`, pinned git `rev` |
 | Host capture | DXGI Output Duplication / Windows.Graphics.Capture |
 | Virtual monitor | Indirect Display Driver (IDD), test-signed (personal scope) — gate D1 in `TODO.md`; commercial signing only if distributing |
-| Transport | **USB primary** (QUIC/TLS over ADB-forwarded loopback; personal MVP — production D5/LAN deferred until distribution decision), PIN/QR pairing per Phase 3 decision |
+| Transport | **USB primary** (QUIC/TLS over ADB-reversed loopback; personal MVP — production D5/LAN deferred until distribution decision). Phase 3 pairing: SHA-256 cert-fingerprint pin + 128-bit `Hello` token printed by host (PIN/QR UI wrapper deferred to Phase 5); ADB authorization is dev-link prerequisite only |
 | Android decode | MediaCodec (HW) if the spike allows → wgpu present; target device is the Redmi Note 12 Turbo only |
 
 **Rune pin rule (learned from `rune-hello`):** Rune is pre-release. The
@@ -45,7 +45,7 @@ stays in Rust. Never put business logic in C++/Kotlin.
 **USB-first rule:** the cable is the primary link — low jitter and far
 more predictable bandwidth than Wi-Fi, which is what makes lossless /
 4:4:4 text encoding viable. Personal scope: the phone lives docked by
-cable, so ADB-forwarded loopback is the indefinite MVP link (D5/LAN
+cable, so ADB-reversed loopback is the indefinite MVP link (D5/LAN
 deferred until distribution). If LAN is ever added it goes behind the
 same protocol, never a separate code path. Handle cable pull/replug
 as a normal reconnect event, not a crash.
@@ -54,19 +54,22 @@ as a normal reconnect event, not a crash.
 Windows/Android deps). Wire format changes are versioned there first,
 with tests, before either end consumes them.
 
-## Target layout (not yet scaffolded — TODO Phase 0)
+## Workspace layout
 
 ```
 crates/
-  protocol/    wire types: frames, dirty rects, codec config, control msgs
+  protocol/    wire types: frames, dirty rects, codec config, control msgs (platform-free)
+  transport/   QUIC/TLS (quinn/rustls), cert-fingerprint pin, pairing token, TCP-datagram adapter
   host/        Windows app: capture, encode, serve, Rune UI
+  harness/     device-side acceptance client (rm-harness; validates protocol/PNG over ADB reverse)
   android/     Android app: Rune UI, USB connect (LAN fallback), decode+present (cdylib)
   platform/    thin shims only: IDD glue, MediaCodec/wgpu interop
-docs/          ADRs / spike results (one file per decision gate)
+docs/          ADRs / spike results (one file per decision gate) + evidence logs
 ```
 
-Scaffold steps live in `TODO.md` Phase 0. Don't invent extra crates
-without updating this layout and `TODO.md`.
+Phase 0 scaffolded `protocol`, `host`, `android`, `platform`; Phase 3
+added `transport` (shared, platform-free) and `harness`. Don't invent
+extra crates without updating this layout and `TODO.md`.
 
 ## Quality bar — text legibility is the product
 
@@ -79,14 +82,14 @@ without updating this layout and `TODO.md`.
   makes idle bandwidth non-trivial, justify it in the PR/commit.
 - Drop stale frames under backpressure; never build a latency queue.
 
-## Commands (once Phase 0 lands)
+## Commands
 
 ```sh
 cargo check            # host workspace
 cargo test             # incl. headless Rune Runtime tests
-cargo clippy -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --check
-adb forward tcp:47000 tcp:47000   # USB dev link: phone loopback → host
+adb reverse tcp:47000 tcp:47000   # USB dev link: phone loopback → host listener
 ```
 
 Rune headless verification (no display needed, debug builds):
@@ -122,6 +125,11 @@ native shell is the documented exception to "no Kotlin UI".
   debugging authorization is a dev-link prerequisite, not pairing.)
   Personal-MVP exception requires an explicit written decision in
   `TODO.md` Phase 3 before any relaxation — never drop pairing silently.
+  *(2026-12-18 Phase 3 decision: pairing kept — SHA-256 self-signed cert
+  fingerprint pin + 128-bit `Hello` token, constant-time compare; ADB
+  authorization is only the dev-link prerequisite; PIN/QR UI wrapper is
+  Phase 5. No unauthenticated peer accepted. Never commit tokens,
+  pairing secrets, or identity files containing private keys.)*
 - Host binds opt-in only, shows live viewer state in its UI, one
   client at a time for v1.
 - No credentials, tokens, or pairing secrets in the repo.

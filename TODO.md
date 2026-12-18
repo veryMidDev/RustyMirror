@@ -97,7 +97,7 @@ CPU/GPU %, on host hardware (GPU/encoder from the Phase 0 census).
 Judge against the **pre-registered kill thresholds** and the D4 bars
 (pixel-exact static, ≤50 ms glass-to-glass, ≥60 fps scroll, idle ≈ 0)
 simultaneously — no partial credit.
-Budget against **measured USB throughput** (e.g. loopback `adb forward`
+Budget against **measured USB throughput** (e.g. loopback `adb reverse`
 at USB 2.0 vs 3.x cable speeds), not theoretical wire speed — lossless
 is only viable under the real link budget:
 
@@ -139,27 +139,55 @@ is only viable under the real link budget:
 
 ## Phase 3 — Protocol + USB transport v0
 
-- [ ] `crates/protocol`: versioned frame header (seq, timestamp,
+- [x] `crates/protocol`: versioned frame header (seq, timestamp,
       resolution, codec config, dirty rects), control messages;
       round-trip tests
-- [ ] **USB primary (personal MVP):** QUIC (`quinn`) on host loopback,
-      tunnelled to the docked phone via `adb forward tcp:<port>` —
-      acceptable indefinitely for a personal tool (owner's phone, USB
-      debugging always on). TLS stays. **Pairing decision required
-      here:** state explicitly whether PIN/QR pairing is required for
-      the personal adb-loopback MVP or whether ADB authorization + TLS
-      suffices — do not silently drop it (see `AGENTS.md` security).
-- [ ] LAN fallback (QUIC + mDNS): **deferred post-MVP** — cable is the
+      *(2026-12-18: wire v1 `PROTOCOL_VERSION=1`, framing
+      `[u32 LE len][u8 kind][body]`, Hello/RequestKeyframe and
+      HelloAck/Frame/Error; keyframe/update invariants + 10 tests pass.
+      `crates/transport` adds QUIC/TLS + TCP-datagram adapter.)*
+- [x] **USB primary (personal MVP):** QUIC (`quinn`) on host loopback,
+      tunnelled to the docked phone via `adb reverse tcp:47000 tcp:47000`
+      (host listener -> phone loopback; `adb forward` is the opposite
+      direction) — acceptable indefinitely for a personal tool (owner's
+      phone, USB debugging always on). TLS stays. **Pairing decision
+      (2026-12-18): ADB authorization is NOT pairing — it is only the
+      dev-link prerequisite. Required pair = host-printed 128-bit token
+      in `Hello` (constant-time compare; wrong -> `Unauthorized`) +
+      SHA-256 self-signed cert fingerprint pin copied out-of-band
+      (wrong -> TLS failure). Default fresh identity/token per `serve`
+      run; `--identity-file` opts into stable cert across restarts.
+      PIN/QR UI wrapper deferred to Phase 5 Rune UI, same crypto.
+      Never unauthenticated; loopback-only opt-in listener, one client
+      at a time. Details `docs/phase3-usb-transport.md`.)*
+- [x] LAN fallback (QUIC + mDNS): **deferred post-MVP** — cable is the
       desk's natural state; revisit only if daily use proves otherwise.
-- [ ] Backpressure: server drops stale frames, client renders newest;
+      *(deferred; no LAN work in v1)*
+- [x] Backpressure: server drops stale frames, client renders newest;
       cable unplug/replug handled as a clean reconnect
-- [ ] **D5 — production USB path: deferred** until/unless a
+      *(2026-12-18 real USB: 40 ms slow decoder -> host
+      `superseded=226 identical_skipped=8` for 155 frames, no queue;
+      final hash matched. Host kill + reverse remove/restore ->
+      `CONNECT_FAIL` x19, 2 sessions, attempt 21 fresh keyframe, hash
+      matched. Reconnect path exercised without physical unplug; the
+      Phase 5 soak still pulls the cable. Details
+      `docs/phase3-usb-transport.md`.)*
+- [x] **D5 — production USB path: deferred** until/unless a
       distribution decision is made. Then spike (a) USB tethering
       RNDIS/NCM vs (b) Android Open Accessory on a real device; record
       choice in `docs/D5-usb-transport.md`. No D5 work in v1.
-- [ ] Acceptance: end-to-end over USB (harness decoder) shows test
+      *(deferred, none in v1)*
+- [x] Acceptance: end-to-end over USB (harness decoder) shows test
       terminal with static-screen bandwidth ≈ 0, no queued frames,
       and measured USB throughput recorded for the Phase 2 budget
+      *(2026-12-18 `rm-harness` on Redmi Note 12 Turbo over
+      `UsbFfs`/`adb reverse`: 36 s mixed run 715 frames / 184.6 MB app
+      / 7.9 ms avg encode / 0 errors, hash match; static intervals
+      0 frames/0 bytes/0 tunnel deltas (caret blink 184-379 B/s dirty
+      rects); scroll 49-54 fps, 18.4-22.7 MB/s app, peak tunnel
+      23.2 MB/s per 979 ms vs measured ~24 MB/s USB 2.0 budget — little
+      headroom, Phase 4 must optimize encode policy before D4 fps
+      sign-off. Logs `docs/phase3-evidence/`.)*
 
 ## Phase 4 — Android client (Rune) spike ✔ gate D3
 
@@ -171,8 +199,9 @@ is only viable under the real link budget:
       then decide.
 - [ ] Rune app packaged for Android (NDK) per the Phase 0 spike;
       packaging method recorded in `docs/D3-android.md`
-- [ ] Connects to the host over the USB dev link (`adb forward` →
-      loopback endpoint from Phase 3); no Wi-Fi needed for the spike
+- [ ] Connects to the host over the USB dev link (`adb reverse
+      tcp:47000 tcp:47000` on the PC → loopback endpoint from Phase 3);
+      no Wi-Fi needed for the spike
 - [ ] View: 1:1 + integer-scale fit, pan, pinch-zoom, letterbox
       (never filter-scaled by default)
 - [ ] Decoded-frame stats overlay behind a debug flag (fps, codec, dropped)

@@ -1,0 +1,8 @@
+SERVE identity_file=C:\code\RustyMirror\target\phase3-evidence\host-identity.txt action=loaded
+SERVE listening=127.0.0.1:47000 output=2 png_mode=Auto
+SERVE fingerprint=4943d0fdcea09c7f522f761f1bfa53c2987fd358f08865c8588f3d7b7905f259
+SERVE token=<redacted>
+SERVE pairing=adb-authorization+tls-cert-pin+hello-pairing-token (personal MVP, see TODO.md Phase 3)
+SERVE tunnel_step=on this PC run: adb reverse tcp:47000 tcp:47000
+SERVE accept session=1 peer=127.0.0.1:52072
+SERVE session=1 wall_ms=15502 reason=client-closed handshake_ok=true duration_ms=15492 frames_sent=92 keyframes=82 updates=10 rects_sent=92 app_bytes_sent=3354708 identical_skipped=2 superseded=0 keyframe_requests=0 forced_keyframes=0 encode_frames=92 encode_ms_total=1933.124 encode_ms_max=216.050 png_balanced_frames=92 png_fast_frames=0 tunnel_bytes_tx=3463973 tunnel_bytes_rx=19761 last_seq=92 last_ref_fnv1a64=5f33c6359815b70a resolution=2400x1080

@@ -1,0 +1,18 @@
+[package]
+name = "rustymirror-harness"
+version.workspace = true
+edition.workspace = true
+description = "Phase 3/4 acceptance harness: device-side client that decodes and validates the real wire stream"
+
+[[bin]]
+name = "rm-harness"
+path = "src/main.rs"
+
+[dependencies]
+rustymirror-protocol = { workspace = true }
+rustymirror-transport = { workspace = true }
+png = "0.18"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
+
+[lints]
+workspace = true

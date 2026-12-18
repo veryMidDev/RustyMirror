@@ -2,6 +2,8 @@
 resolver = "2"
 members = [
     "crates/protocol",
+    "crates/transport",
+    "crates/harness",
     "crates/host",
     "crates/android",
     "crates/platform",
@@ -13,6 +15,7 @@ edition = "2024"
 
 [workspace.dependencies]
 rustymirror-protocol = { path = "crates/protocol" }
+rustymirror-transport = { path = "crates/transport" }
 rustymirror-platform = { path = "crates/platform" }
 rune = { git = "https://github.com/anomalyco/rune", rev = "9cb186d3d0744695eef1c5d03d308a0878cbb1f7" }
 

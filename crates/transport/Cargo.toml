@@ -1,0 +1,15 @@
+[package]
+name = "rustymirror-transport"
+version.workspace = true
+edition.workspace = true
+description = "Shared QUIC/TLS transport for RustyMirror: ADB TCP tunnel adapter, identity, message streams"
+
+[dependencies]
+rustymirror-protocol = { workspace = true }
+quinn = "0.11"
+rcgen = "0.14"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
+
+[lints]
+workspace = true
